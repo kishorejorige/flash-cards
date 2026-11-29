@@ -1,7 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Card = { _id: string; question: string; answer: string; deck: string };
+type Card = {
+  _id: string;
+  question: string;
+  answer: string;
+  deck: string;
+  known?: boolean;
+};
 
 export default function Home() {
   const [cards, setCards] = useState<Card[]>([]);
@@ -38,9 +44,19 @@ export default function Home() {
     load();
   }
 
+  async function toggleKnown(c: Card) {
+    await fetch(`/api/cards/${c._id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ known: !c.known }),
+    });
+    load();
+  }
+
   const decks = ["All", ...new Set(cards.map((c) => c.deck))];
   const shown =
     selected === "All" ? cards : cards.filter((c) => c.deck === selected);
+  const knownCount = shown.filter((c) => c.known).length;
 
   return (
     <main className="mx-auto max-w-md p-4">
@@ -73,7 +89,7 @@ export default function Home() {
         </button>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-3 flex flex-wrap gap-2">
         {decks.map((d) => (
           <button
             key={d}
@@ -87,14 +103,28 @@ export default function Home() {
         ))}
       </div>
 
+      <p className="mb-3 text-sm text-gray-600">
+        Known: {knownCount} / {shown.length}
+      </p>
+
       <div className="flex flex-col gap-3">
         {shown.map((c) => (
           <div key={c._id} className="flex gap-2">
             <button
               onClick={() => setFlipped(flipped === c._id ? null : c._id)}
-              className="flex-1 rounded border p-4 text-left"
+              className={`flex-1 rounded border p-4 text-left ${
+                c.known ? "border-green-600 bg-green-50 text-black" : ""
+              }`}
             >
               {flipped === c._id ? c.answer : c.question}
+            </button>
+            <button
+              onClick={() => toggleKnown(c)}
+              className={`rounded border px-3 ${
+                c.known ? "bg-green-600 text-white" : "text-green-700"
+              }`}
+            >
+              ✓
             </button>
             <button
               onClick={() => remove(c._id)}
