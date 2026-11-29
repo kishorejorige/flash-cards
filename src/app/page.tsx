@@ -1,4 +1,5 @@
 "use client";
+import Generator from "@/components/Generator";
 import { useEffect, useState } from "react";
 
 type Card = {
@@ -186,7 +187,9 @@ export default function Home() {
           Add card
         </button>
       </div>
-
+      
+      <Generator deck={selected} onDone={load} />
+      
       <div className="mb-3 flex flex-wrap gap-2">
         {decks.map((d) => (
           <button
