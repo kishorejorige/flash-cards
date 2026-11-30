@@ -4,7 +4,7 @@ A full-stack flashcard app with an AI card generator. Create cards, group them i
 
 **Live demo:** https://flash-cards-silk-tau.vercel.app
 
-![App screenshot](screenshots/app.png)
+![App screenshot](app.jpg)
 
 ## Features
 
